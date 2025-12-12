@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>pra tu!</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    
+</head>
+  <body>
+    <canvas id="stars"></canvas>
+
+    <div class="shooting-stars"></div>
+
+    <div class="moon"></div>
+
+    <div class="container">
+      <header class="header">
+        <h1 class="title">Meu pequeno site mozin!</h1>
+        <p class="subtitle">Um presente pequeno, porém de coração!💖</p>
+      </header>
+
+      <div class="music-player">
+        <div class="player-display">
+          <div class="album-art">
+            <div class="vinyl"></div>
+          </div>
+          <div class="track-info">
+            <div class="track-name">Nome Rosa</div>
+            <div class="track-artist">Otavin Musics</div>
+          </div>
+        </div>
+  <audio id="audioPlayer" src="2.mp3"></audio>
+        <div class="progress-container">
+          <div class="time current-time">0:00</div>
+          <div class="progress-bar">
+            <div class="progress-fill"></div>
+            <div class="progress-handle"></div>
+          </div>
+          <div class="time total-time">0:00</div>
+        </div>
+
+        <div class="controls">
+          <button class="control-btn" id="prevBtn">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+            </svg>
+          </button>
+          <button class="control-btn play-btn" id="playBtn">
+            <svg class="play-icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+            <svg class="pause-icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/>
+            </svg>
+          </button>
+          <button class="control-btn" id="nextBtn">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M16 18h2V6h-2zm-11-7l8.5-6v12z"/>
+            </svg>
+          </button>
+        </div>
+
+       
+      </div>
+
+      <section class="message-section">
+        <div class="message-card">
+          <p class="message-text">
+           “O céu… aquele que a gente divide, mesmo estando longe. Foi ele — ele que uniu a gente.
+Sim, o céu. Porque você só pode ter vindo de lá: uma estrela tão bonita, tão importante, que me fez me apaixonar em cada detalhe, cada brilho, cada sorriso seu.”
+          </p>
+        </div>
+
+        <div class="message-card">
+          <p class="message-text">
+            Obrigado por ser minha Namorada!💖
+            Minha futura esposa!💖
+            A mulher da minha vida!💖
+            Meu melhor sorriso!💖
+            Minha grande paixão!💖
+            o meu sonho realizado!💖
+          </p>
+        </div>
+
+        <div class="message-card">
+          <p class="message-text">
+           Ass: Otávio de Souza Bernardes. Vulgo seu marido!💖
+
+          </p>
+        </div>
+      </section>
+
+      <div class="hearts-container"></div>
+    </div>
+
+    <audio id="audio"></audio>
+<script>
+const audio = document.getElementById("audioPlayer");
+const playBtn = document.getElementById("playBtn");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+const currentTimeEl = document.querySelector(".current-time");
+const totalTimeEl = document.querySelector(".total-time");
+
+const progressBar = document.querySelector(".progress-bar");
+const progressFill = document.querySelector(".progress-fill");
+const progressHandle = document.querySelector(".progress-handle");
+
+const vinyl = document.querySelector(".vinyl");
+
+// PLAY / PAUSE
+playBtn.addEventListener("click", () => {
+  if (audio.paused) {
+    audio.play();
+    playBtn.classList.add("playing");
+    vinyl.style.animationPlayState = "running";
+  } else {
+    audio.pause();
+    playBtn.classList.remove("playing");
+    vinyl.style.animationPlayState = "paused";
+  }
+});
+
+// FORMATAR TEMPO
+function formatTime(seconds) {
+  if (isNaN(seconds)) return "0:00";
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60).toString().padStart(2, "0");
+  return `${m}:${s}`;
+}
+
+// ATUALIZAR TEMPO & PROGRESSO
+audio.addEventListener("timeupdate", () => {
+  const progress = (audio.currentTime / audio.duration) * 100;
+  progressFill.style.width = progress + "%";
+  progressHandle.style.left = progress + "%";
+
+  currentTimeEl.textContent = formatTime(audio.currentTime);
+  totalTimeEl.textContent = formatTime(audio.duration);
+});
+
+// CLIQUE NA BARRA DE PROGRESSO
+progressBar.addEventListener("click", (e) => {
+  const rect = progressBar.getBoundingClientRect();
+  const clickX = e.clientX - rect.left;
+  const width = rect.width;
+
+  const newTime = (clickX / width) * audio.duration;
+  audio.currentTime = newTime;
+});
+
+// ARRASTAR O HANDLE
+let dragging = false;
+
+progressHandle.addEventListener("mousedown", () => dragging = true);
+document.addEventListener("mouseup", () => dragging = false);
+
+document.addEventListener("mousemove", (e) => {
+  if (!dragging) return;
+
+  const rect = progressBar.getBoundingClientRect();
+  let x = e.clientX - rect.left;
+  x = Math.max(0, Math.min(x, rect.width)); 
+
+  const percent = (x / rect.width) * 100;
+  progressFill.style.width = percent + "%";
+  progressHandle.style.left = percent + "%";
+
+  audio.currentTime = (x / rect.width) * audio.duration;
+});
+
+// PLAYLIST (caso queira mais músicas)
+const playlist = ["1.mp3", "2.mp3", "3.mp3"];
+let currentTrack = 0;
+
+function loadTrack(i) {
+  audio.src = playlist[i];
+  audio.play();
+  playBtn.classList.add("playing");
+  vinyl.style.animationPlayState = "running";
+}
+
+prevBtn.addEventListener("click", () => {
+  currentTrack = (currentTrack - 1 + playlist.length) % playlist.length;
+  loadTrack(currentTrack);
+});
+
+nextBtn.addEventListener("click", () => {
+  currentTrack = (currentTrack + 1) % playlist.length;
+  loadTrack(currentTrack);
+});
+</script>
+
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
